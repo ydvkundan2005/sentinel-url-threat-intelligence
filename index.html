@@ -1,1 +1,82 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Sentinel privacy-aware phishing URL triage workbench for SOC analysts"><title>Sentinel — URL Threat Intelligence Workbench</title><link rel="stylesheet" href="./styles.css"></head><body><header><div class="brand">◈ SENTINEL <small>THREAT INTELLIGENCE WORKBENCH</small></div><button id="themeToggle">Toggle theme</button></header><main><p class="eyebrow">SECURITY OPERATIONS / SOC ANALYST TOOLKIT</p><h1>Phishing URL <span>Investigation</span></h1><p class="muted">Triage suspicious links, correlate passive intelligence and document evidence — without visiting the destination.</p><section class="panel"><h2>New investigation</h2><form id="scanForm"><label for="urlInput">Suspicious URL or domain</label><input id="urlInput" placeholder="https://domain.example/path" required><div class="bar"><label><input id="enrichmentToggle" type="checkbox" checked> Include live DNS, RDAP and IP enrichment</label><button id="scanBtn">INITIATE SCAN</button></div></form><p class="muted">Safe-by-design: the submitted website is never opened or crawled. Live enrichment sends the hostname/domain and, where applicable, public IP to named public providers.</p><div class="samples"><button data-sample="https://example.com/">Clean sample</button><button data-sample="https://paypa1.example/login?redirect=https://example.com">Lookalike sample</button><button data-sample="http://192.0.2.44/signin/file.exe">IP / download sample</button></div></section><div id="status" role="status">Workspace ready.</div><section class="metrics"><div class="panel">Cases <b id="metricScans">00</b></div><div class="panel">High / critical <b id="metricHigh">00</b></div><div class="panel">Local session <b id="clock">--:--</b><small id="dateLabel"></small></div></section><section id="results" hidden><div class="heading"><h2>Investigation results</h2><b id="caseId">CASE</b></div><div class="grid"><article class="panel"><small>HEURISTIC RISK INDEX</small><div class="score" id="riskScore">0</div><span id="severityBadge" class="severity-badge low">LOW</span><h3 id="riskTitle">No pattern detected</h3><p id="riskSummary">Heuristic assessment only.</p></article><article class="panel"><small>INDICATOR PROFILE</small><p id="submittedUrl" class="url"></p><dl><dt>Hostname</dt><dd id="profileHost"></dd><dt>Root domain estimate</dt><dd id="profileDomain"></dd><dt>Length</dt><dd id="profileLength"></dd><dt>Query parameters</dt><dd id="profileParams"></dd><dt>Protocol</dt><dd id="protocolLabel"></dd></dl><small id="enrichmentState">PENDING</small></article></div><div class="grid"><article class="panel"><h3>Observable indicators <span id="indicatorCount">0</span></h3><div id="indicatorList"></div></article><article class="panel"><h3>URL components</h3><div id="urlComponents"></div><p id="hostStructure"></p></article></div><div class="grid"><article class="panel"><h3>RDAP</h3><pre id="rdapOutput"></pre><h3>DNS</h3><pre id="dnsOutput"></pre></article><article class="panel"><h3>IP metadata</h3><pre id="ipOutput"></pre><h3>Investigation flow</h3><p id="timelineOutput"></p><p id="reputationLinks"></p></article></div><section class="panel"><h3>Case report</h3><textarea id="analystNotes" placeholder="Analyst notes and observations…"></textarea><div class="bar"><button id="jsonBtn">Export JSON</button><button id="csvBtn">Export CSV</button><button id="copyReportBtn">Copy brief</button><button id="clearBtn">Clear case</button></div></section></section><section class="panel"><h3>Session history</h3><div id="historyList"></div></section><footer>Sentinel v2.0 · Passive URL triage · Scores are indicators, not verdicts. Verify with authorized telemetry and trusted intelligence.</footer></main><script type="module" src="./src/main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7fa">
+<meta name="description" content="Sentinel — privacy-aware URL threat intelligence for security investigations.">
+<title>Sentinel — Threat Intelligence</title>
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="identity" href="./" aria-label="Sentinel home"><span class="brand-mark">S</span><span class="brand-name">sentinel<span class="brand-dot">.</span><small>THREAT INTELLIGENCE</small></span></a>
+  <div class="top-actions"><span class="workspace-label"><i></i> Analyst workspace</span><button class="icon-button" id="themeToggle" type="button" aria-label="Toggle colour theme" title="Toggle theme">◐</button></div>
+</header>
+<main>
+  <section class="intro">
+    <div class="eyebrow"><span></span> SECURITY OPERATIONS</div>
+    <h1>URL investigation<span>.</span></h1>
+    <p>Understand suspicious links before they become incidents. Review indicators, domain context and supporting intelligence in one place.</p>
+  </section>
+
+  <section class="search-card" aria-labelledby="scanHeading">
+    <div class="section-kicker">NEW INVESTIGATION</div>
+    <h2 id="scanHeading">Analyse a URL</h2>
+    <p class="section-copy">Enter a suspicious link or domain to begin a structured security review.</p>
+    <form id="scanForm">
+      <label for="urlInput">URL or domain</label>
+      <div class="input-wrap"><span class="input-symbol">↗</span><input id="urlInput" type="text" autocomplete="url" spellcheck="false" placeholder="Paste a URL, e.g. https://website.com" required><button id="scanBtn" type="submit"><span>Analyse URL</span><b>→</b></button></div>
+      <div class="form-foot"><label class="toggle-line"><input id="enrichmentToggle" type="checkbox" checked><span class="switch"></span><span><strong>Live intelligence enrichment</strong><small>DNS, domain registration and public IP context</small></span></label><span class="privacy-note"><span>●</span> Destination is never opened</span></div>
+    </form>
+  </section>
+  <div id="status" class="status-line" role="status" aria-live="polite"><span class="status-dot"></span><span>Workspace ready. Submit a URL to start an investigation.</span></div>
+
+  <section class="overview" aria-label="Session overview">
+    <div class="overview-item"><span class="overview-icon">⌁</span><div><small>INVESTIGATIONS</small><strong id="metricScans">00</strong></div></div>
+    <div class="overview-item"><span class="overview-icon alert-icon">!</span><div><small>HIGH / CRITICAL</small><strong id="metricHigh">00</strong></div></div>
+    <div class="overview-item"><span class="overview-icon">◷</span><div><small>LOCAL SESSION TIME</small><strong id="clock">--:--</strong><small id="dateLabel" class="date-label"></small></div></div>
+  </section>
+
+  <section id="results" hidden>
+    <div class="results-heading"><div><div class="section-kicker">ANALYSIS SUMMARY</div><h2>Investigation results</h2></div><span class="case-pill" id="caseId">CASE</span></div>
+    <div class="summary-grid">
+      <article class="result-card risk-card">
+        <div class="card-overline">RISK ASSESSMENT <span>HEURISTIC</span></div>
+        <div class="risk-layout"><div><div class="score-line"><strong id="riskScore">0</strong><span>/ 100</span></div><span id="severityBadge" class="severity-badge low">LOW</span></div><div class="risk-meter"><div id="riskMeterFill"></div></div></div>
+        <h3 id="riskTitle">No common risk pattern detected</h3><p id="riskSummary">Explainable heuristic assessment — not a malware verdict.</p>
+      </article>
+      <article class="result-card target-card">
+        <div class="card-overline">SUBMITTED INDICATOR <span id="enrichmentState">PENDING</span></div>
+        <div class="target-url" id="submittedUrl"></div>
+        <div class="facts-grid">
+          <div><small>HOSTNAME</small><strong id="profileHost"></strong></div><div><small>ROOT DOMAIN</small><strong id="profileDomain"></strong></div>
+          <div><small>PROTOCOL</small><strong id="protocolLabel"></strong></div><div><small>URL LENGTH</small><strong id="profileLength"></strong></div>
+          <div><small>QUERY PARAMETERS</small><strong id="profileParams"></strong></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="content-grid">
+      <article class="result-card"><div class="card-heading"><div><div class="section-kicker">DETECTION</div><h3>Observable indicators</h3></div><span class="count-pill" id="indicatorCount">0</span></div><div id="indicatorList" class="indicator-list"></div></article>
+      <article class="result-card"><div class="card-heading"><div><div class="section-kicker">STRUCTURE</div><h3>URL components</h3></div></div><div id="urlComponents" class="component-list"></div><p id="hostStructure" class="host-structure"></p></article>
+    </div>
+
+    <div class="section-heading"><div class="section-kicker">PASSIVE ENRICHMENT</div><h2>Domain & network intelligence</h2><p>Context returned by public infrastructure providers. Missing records are not proof of malicious activity.</p></div>
+    <div class="intel-grid">
+      <article class="result-card"><div class="card-heading"><div><div class="section-kicker">REGISTRATION</div><h3>Domain registration</h3></div><span class="intel-symbol">◷</span></div><div id="rdapOutput" class="intel-content"></div></article>
+      <article class="result-card"><div class="card-heading"><div><div class="section-kicker">DNS RECORDS</div><h3>DNS intelligence</h3></div><span class="intel-symbol">⌘</span></div><div id="dnsOutput" class="intel-content"></div></article>
+      <article class="result-card"><div class="card-heading"><div><div class="section-kicker">NETWORK</div><h3>Public IP context</h3></div><span class="intel-symbol">◎</span></div><div id="ipOutput" class="intel-content"></div></article>
+      <article class="result-card"><div class="card-heading"><div><div class="section-kicker">WORKFLOW</div><h3>Investigation path</h3></div><span class="intel-symbol">↗</span></div><p id="timelineOutput" class="workflow-copy"></p><div id="reputationLinks" class="reputation-links"></div></article>
+    </div>
+
+    <section class="result-card report-card"><div class="card-heading"><div><div class="section-kicker">CASE MANAGEMENT</div><h3>Analyst notes & report</h3></div></div><label for="analystNotes">Observations and disposition notes</label><textarea id="analystNotes" placeholder="Record what you observed, evidence reviewed and recommended next steps…"></textarea><div class="report-actions"><button id="jsonBtn" type="button" class="secondary-button">Export JSON</button><button id="csvBtn" type="button" class="secondary-button">Export CSV</button><button id="copyReportBtn" type="button" class="secondary-button">Copy brief</button><button id="clearBtn" type="button" class="text-button">Clear case</button></div></section>
+  </section>
+
+  <section class="history-section"><div class="history-title"><div><div class="section-kicker">RECENT ACTIVITY</div><h2>Session history</h2></div><span class="session-tag">THIS SESSION ONLY</span></div><div id="historyList" class="history-list"><p class="empty-history">Your recent investigations will appear here.</p></div></section>
+  <footer><div class="footer-brand"><span class="brand-mark small-mark">S</span><strong>sentinel<span>.</span></strong></div><p>Privacy-aware URL triage for security teams.</p><small>Scores are indicators, not verdicts. Validate findings with trusted intelligence and authorised telemetry.</small></footer>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
