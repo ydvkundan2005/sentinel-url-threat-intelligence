@@ -92,10 +92,6 @@ $('scanForm').addEventListener('submit', async (event) => {
   setBusy(true);
   try { await investigate(raw); } finally { setBusy(false); }
 });
-document.querySelectorAll('[data-sample]').forEach((button) => button.addEventListener('click', () => {
-  $('urlInput').value = button.dataset.sample; $('urlInput').focus();
-  setStatus("Quick test indicator loaded. Press INITIATE SCAN to analyze it.");
-}));
 $('clearBtn').addEventListener('click', () => {
   $('results').hidden = true; $('urlInput').value = ""; state.activeCaseId = null;
   setStatus("Active case cleared. Session history remains available until the page is closed.");
@@ -114,7 +110,7 @@ $('copyReportBtn').addEventListener('click', async () => {
   try { await copyBrief(item, $('analystNotes').value); setStatus(`Analyst brief for ${item.caseId} copied to clipboard.`); }
   catch (error) { setStatus(error.message, true); }
 });
-$('themeToggle').addEventListener('click', () => document.body.classList.toggle('light-theme'));
+$('themeToggle').addEventListener('click', () => document.body.classList.toggle('dark-theme'));
 $('enrichmentToggle').addEventListener('change', (event) => setStatus(event.target.checked
   ? "Live enrichment is enabled. The hostname may be queried against public DNS and RDAP services, and a resolved public IP against ipwho.is."
   : "Local-only mode selected. No external provider will receive the indicator during automated analysis."));
