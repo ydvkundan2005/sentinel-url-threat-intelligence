@@ -7,7 +7,7 @@ A privacy-aware phishing URL triage console for SOC Analyst workflows. It combin
 - Explainable risk scoring for IP-literal hosts, shorteners, punycode, likely brand impersonation, redirects, encoded delimiters, executable extensions and credential language.
 - Optional DNS (A, AAAA, MX, NS, TXT, CAA), RDAP registration and public IP/ASN enrichment.
 - Case identifiers, session history, analyst notes, JSON/CSV/Markdown reports.
-- Manual VirusTotal, Google Safe Browsing, URLhaus and AbuseIPDB pivots.
+- Manual VirusTotal, Google Safe Browsing and URLhaus investigation pivots.
 - Dark/light responsive analyst console and local-only mode.
 
 ## Technology
