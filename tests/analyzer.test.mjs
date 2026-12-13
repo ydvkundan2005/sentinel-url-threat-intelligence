@@ -1,0 +1,9 @@
+import test from "node:test";import assert from "node:assert/strict";import {analyzeUrl,normalizeUrl,getRootDomain,isIpLiteral} from "../src/analyzer.js";import {isPublicIPv4,isPublicIPv6,runEnrichment} from "../src/intel.js";
+test("normalizes bare domains",()=>assert.equal(normalizeUrl("example.com").href,"https://example.com/"));
+test("rejects dangerous protocols",()=>assert.throws(()=>normalizeUrl("javascript:alert(1)")));
+test("detects IP, HTTP and executable path",()=>{const a=analyzeUrl("http://192.0.2.1/file.exe");const c=a.indicators.map(x=>x.code);assert.ok(c.includes("IP_LITERAL_HOST"));assert.ok(c.includes("CLEAR_TEXT_HTTP"));assert.ok(c.includes("EXECUTABLE_DOWNLOAD_PATH"))});
+test("detects brand, credential and redirect patterns",()=>{const c=analyzeUrl("https://paypa1.example/login?redirect=https://other.example").indicators.map(x=>x.code);assert.ok(c.includes("BRAND_IMPERSONATION_PATTERN"));assert.ok(c.includes("CREDENTIAL_LANGUAGE"));assert.ok(c.includes("REDIRECT_PARAMETER"))});
+test("root domain estimate",()=>assert.equal(getRootDomain("a.b.example.co.uk"),"example.co.uk"));
+test("IP literal and risk cap",()=>{assert.equal(isIpLiteral("203.0.113.4"),true);assert.ok(analyzeUrl("http://secure-paypal-login-verify.example.test/a.exe?url=x").riskScore<=100)});
+test("public IP filtering",()=>{for(const x of ["10.0.0.1","127.0.0.1","192.168.0.1","192.0.2.1","203.0.113.1"])assert.equal(isPublicIPv4(x),false);assert.equal(isPublicIPv4("8.8.8.8"),true);assert.equal(isPublicIPv6("::1"),false)});
+test("reserved example domains are not sent to providers",async()=>{const old=globalThis.fetch;let n=0;globalThis.fetch=async()=>{n++;throw Error("unexpected")};try{const r=await runEnrichment({hostname:"paypa1.example",rootDomain:"paypa1.example",isIp:false});assert.equal(n,0);assert.equal(r.rdap.status,"skipped")}finally{globalThis.fetch=old}});
