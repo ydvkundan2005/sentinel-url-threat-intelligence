@@ -1,0 +1,12 @@
+{
+  "name": "sentinel-url-threat-intelligence",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A privacy-aware phishing URL triage workbench for SOC Analyst workflows.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check src/analyzer.js && node --check src/intel.js && node --check src/ui.js && node --check src/report.js && node --check src/main.js"
+  },
+  "engines": { "node": ">=20" }
+}
